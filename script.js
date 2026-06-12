@@ -2253,7 +2253,7 @@ function handleSuggestionSubmit(e) {
     const payload = Object.fromEntries(formData.entries());
 
     // Chamada para o Webhook de Teste do n8n
-    fetch('https://n8n.srv1106088.hstgr.cloud/webhook-test/bcfc36ab-7387-4dfd-9485-37114548ccce', {
+    fetch('https://n8n.srv1106088.hstgr.cloud/webhook/bcfc36ab-7387-4dfd-9485-37114548ccce', {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
