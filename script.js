@@ -2252,25 +2252,28 @@ function handleSuggestionSubmit(e) {
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
 
-    // Envia para o Webhook do n8n via AJAX
-    fetch('https://n8n.srv1106088.hstgr.cloud/webhook/bcfc36ab-7387-4dfd-9485-37114548ccce', {
+    // Chamada para o Webhook de Teste do n8n
+    fetch('https://n8n.srv1106088.hstgr.cloud/webhook-test/bcfc36ab-7387-4dfd-9485-37114548ccce', {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
     })
-    .then(response => {
+    .then(async response => {
+        if (!response.ok) {
+            throw new Error(`Erro na requisição: ${response.status}`);
+        }
         closeSuggestionModal();
         alert("Sugestão enviada com sucesso!");
         if (typeof playSuccessSound === 'function') playSuccessSound(); 
     })
     .catch(error => {
         console.error('Erro:', error);
-        alert("Erro ao enviar. Verifique sua conexão.");
+        alert("Erro ao enviar. Verifique se o n8n está escutando o evento de teste.");
     })
     .finally(() => {
-        // Restaura o botão ao normal
+        // Restaura o botão ao estado normal
         btn.innerHTML = originalText;
         btn.disabled = false;
         btn.style.opacity = '1';
