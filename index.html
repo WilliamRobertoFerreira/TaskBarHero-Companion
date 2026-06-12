@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskBar Hero Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+</head>
+
+<body>
+    <div id="global-lang-selector" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+        <select id="language-selector" onchange="changeLanguage(this.value)" style="width: auto; padding: 8px 12px; font-size: 14px; border-radius: 8px; background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); cursor: pointer; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+            <option value="pt-BR">Português (BR)</option>
+            <option value="pt-PT">Português (PT)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="ko">한국어 (Korean)</option>
+            <option value="zh-CN">中文简体 (Chinese)</option>
+            <option value="zh-TW">中文繁體 (Taiwanese)</option>
+            <option value="ja">日本語 (Japanese)</option>
+        </select>
+    </div>
+    <svg style="display:none;">
+        <symbol id="skull-icon" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h1v2c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2h1c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zm-1.5 9c-.83 0-1.5-.67-1.5-1.5S9.67 8 10.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3 0c-.83 0-1.5-.67-1.5-1.5S12.67 8 13.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM12 14c-1.1 0-2-.9-2-2h4c0 1.1-.9 2-2 2z"/>
+        </symbol>
+    </svg>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel" id="main-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <h1 id="main-brand">Task Bar Hero Companion</h1>
+                </div>
+                <button class="btn-toggle-sidebar" onclick="toggleSidebar()" id="btn-sidebar-toggle">◀</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="nav-chest-timer" onclick="switchTab('chest-timer')">
+                    <span class="icon">📦</span> <span class="nav-text" data-i18n="optTabTimers">Chest Timer</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-farm-optimizer" onclick="switchTab('farm-optimizer')">
+                    <span class="icon">📊</span> <span class="nav-text" id="label-farm-opt" data-i18n="optTabOptimizer">Otimizador de Farm</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-about" onclick="switchTab('about')">
+                    <span class="icon">ℹ️</span> <span class="nav-text" data-i18n="optTabAbout">Sobre</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-backup" onclick="switchTab('backup')">
+                    <span class="icon">💾</span> <span class="nav-text" data-i18n="optTabBackup">Backup / Salvar</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-guide" onclick="switchTab('guide')">
+                    <span class="icon">📖</span> <span class="nav-text" data-i18n="optTabGuide">Como Usar</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-analytics" onclick="switchTab('analytics')">
+                    <span class="icon">📈</span> <span class="nav-text" data-i18n="optTabAnalytics">Estatísticas</span>
+                </a>
+                <div style="flex-grow: 1;"></div>
+                <a href="#" class="nav-item" id="btn-install-pwa" style="margin-top: auto; margin-bottom: 0.5rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                    <span class="icon">📲</span> <span class="nav-text" data-i18n="optInstallApp">Instalar App</span>
+                </a>
+                <a href="#" class="nav-item" style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3);" onclick="openSuggestionModal()">
+                    <span class="icon">💡</span> <span class="nav-text" data-i18n="optSuggest">Enviar Sugestão</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div id="view-chest-timer" class="view-section active">
+                <div class="app-container">
+        <header class="header" style="position: relative;">
+            <div class="header-content">
+                <h2 id="title">TaskBar Hero Companion</h2>
+                <p id="subtitle">Gerencie o tempo dos seus baús de forma eficiente</p>
+            </div>
+        </header>
+
+
+        <div class="config-container glass-panel">
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                <div class="config-group">
+                    <label for="default-duration" id="label-default-duration">Duração padrão (min)</label>
+                    <input type="number" id="default-duration" value="12.9" step="0.1">
+                </div>
+                <div class="config-group" style="flex-grow: 1;">
+                    <label for="volume-slider" id="label-audio-config">Volume do Alerta</label>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <button id="btn-toggle-audio" onclick="toggleAudio()" class="btn btn-secondary" style="padding: 0.5rem; min-width: 120px;">
+                            🔊 Som: ON
+                        </button>
+                        <input type="range" id="volume-slider" min="0" max="100" value="50" style="flex-grow: 1;">
+                        <button class="btn btn-secondary" onclick="playAlertSound(true)" style="padding: 0.5rem;" title="Testar Volume">🎵</button>
+                    </div>
+                </div>
+            </div>
+            <div class="config-buttons" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+                <button class="btn btn-primary" id="btn-add-chest" onclick="addTimer()">
+                    <span class="icon">+</span> Adicionar Novo Baú
+                </button>
+                <button class="btn btn-secondary" id="btn-add-route" onclick="addStandardRoute()">
+                    <span class="icon">⚡</span> Adicionar Rota Padrão
+                </button>
+            </div>
+        </div>
+
+        <div class="legend-panel glass-panel">
+            <div class="legend-header">
+                <div>
+                    <h3 class="legend-title" id="legend-title">ROTA DE FARM PARA BAÚS COMUNS</h3>
+                    <p class="legend-subtitle" id="legend-subtitle">Para funcionar, você tem de deixar todos os seus slots de baú marrom cheios, isso força o jogo a te dar um baú de stage (baú azul) garantido.</p>
+                </div>
+                <button class="btn btn-toggle-legend" onclick="toggleLegend()" id="btn-toggle-legend">Esconder</button>
+            </div>
+            
+            <div class="legend-columns" id="legend-columns">
+                <div class="legend-col">
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">1-1</div> <div class="lvl">1</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">1-4</div> <div class="lvl">2</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">1-8</div> <div class="lvl">3</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">2-3</div> <div class="lvl">Lv15</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">2-8</div> <div class="lvl">Lv20</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                </div>
+                <div class="legend-col">
+                    <div class="legend-row"><svg class="skull skull-green"><use href="#skull-icon"></use></svg> <div class="zone">3-8</div> <div class="lvl">Lv30</div> <div class="diff legend-diff" data-diff="normal">(Normal)</div></div>
+                    <div class="legend-row"><svg class="skull skull-purple"><use href="#skull-icon"></use></svg> <div class="zone">1-9</div> <div class="lvl">Lv40</div> <div class="diff legend-diff" data-diff="nightmare">(Pesadelo)</div></div>
+                    <div class="legend-row"><svg class="skull skull-purple"><use href="#skull-icon"></use></svg> <div class="zone">3-5</div> <div class="lvl">Lv50</div> <div class="diff legend-diff" data-diff="nightmare">(Pesadelo)</div></div>
+                    <div class="legend-row"><svg class="skull skull-orange"><use href="#skull-icon"></use></svg> <div class="zone">2-5</div> <div class="lvl">Lv65</div> <div class="diff legend-diff" data-diff="hell">(Inferno)</div></div>
+                    <div class="legend-row"><svg class="skull skull-red"><use href="#skull-icon"></use></svg> <div class="zone">1-3</div> <div class="lvl">Lv80</div> <div class="diff legend-diff" data-diff="torment">(Tormento)</div></div>
+                </div>
+            </div>
+        </div>
+
+            <div id="timers-container" class="timers-grid"></div>
+        </div>
+        </div>
+
+        <div id="view-farm-optimizer" class="view-section">
+            <div class="app-container">
+                <header class="header">
+                    <div class="header-content">
+                        <h2 id="farm-title" style="margin-bottom: 1rem;" data-i18n="optTabOptimizer">Otimizador de Farm</h2>
+                    </div>
+                </header>
+
+                <div class="glass-panel" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; color: var(--accent-color);" data-i18n="optGlobalMod">⚙️ Modificadores Globais</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="config-group" style="flex: 1; min-width: 150px;">
+                            <label data-i18n="optExpBonus">Bônus de EXP (%)</label>
+                            <input type="number" id="global-exp-bonus" value="0" min="0" style="width: 100%;" onchange="if(typeof saveData==='function') saveData(); if(typeof calculateFarmAll==='function') calculateFarmAll(); if(typeof renderFarmTable==='function') renderFarmTable();">
+                        </div>
+                        <div class="config-group" style="flex: 1; min-width: 150px;">
+                            <label data-i18n="optGoldBonus">Bônus de Ouro (%)</label>
+                            <input type="number" id="global-gold-bonus" value="0" min="0" style="width: 100%;" onchange="if(typeof saveData==='function') saveData(); if(typeof calculateFarmAll==='function') calculateFarmAll(); if(typeof renderFarmTable==='function') renderFarmTable();">
+                        </div>
+                    </div>
+                    <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);" data-i18n="optGlobalDesc">Estes valores serão aplicados automaticamente na tabela e na calculadora abaixo.</p>
+                </div>
+
+                <div class="calculator-panel glass-panel" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;" data-i18n="calcTitle">Calculadora de Farm por Hora</h3>
+                    <div id="calc-rows-container"></div>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button class="btn btn-secondary" id="btn-add-calc" onclick="addCalcRow()" data-i18n="calcAddRow">+ Comparar Outro Mapa</button>
+                        <button class="btn btn-primary" onclick="calculateFarmAll()" data-i18n="calcBtnAll">Calcular Todos</button>
+                    </div>
+                    <div id="calc-results-container" style="margin-top: 1rem; display: none; padding-top: 1rem; border-top: 1px solid var(--glass-border); gap: 1rem; flex-direction: column;">
+                    </div>
+                    <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7; line-height: 1.4;" data-i18n="calcDisclaimer">
+                        <em>* <strong>Aviso:</strong> Os resultados são valores estimados, visto que existem vários fatores que podem alterar esse valor. O cálculo online é baseado apenas no valor base do mapa, pois a calculadora ainda precisa ser ajustada no futuro para comportar todas as variações de runas do jogo.</em>
+                    </p>
+                </div>
+
+                <div class="filters-panel glass-panel">
+                    <div class="filter-group">
+                        <span class="filter-label" data-i18n="optFilterDiff">DIFFICULTY</span>
+                        <button class="btn-filter diff-filter active" onclick="setFilter('diff', 'All')" data-i18n="optAll">All</button>
+                        <button class="btn-filter diff-filter" onclick="setFilter('diff', 'Normal')" data-i18n="optNormal">Normal</button>
+                        <button class="btn-filter diff-filter" onclick="setFilter('diff', 'Nightmare')" data-i18n="optNightmare">Nightmare</button>
+                        <button class="btn-filter diff-filter" onclick="setFilter('diff', 'Hell')" data-i18n="optHell">Hell</button>
+                        <button class="btn-filter diff-filter" onclick="setFilter('diff', 'Torment')" data-i18n="optTorment">Torment</button>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label" id="label-act-filter" data-i18n="optFilterAct">ACT</span>
+                        <button class="btn-filter act-filter active" onclick="setFilter('act', 'All')" id="btn-act-all" data-i18n="optAll">All</button>
+                        <button class="btn-filter act-filter" onclick="setFilter('act', 'Ato 1')" id="btn-act-1" data-i18n="optAct1">Ato 1</button>
+                        <button class="btn-filter act-filter" onclick="setFilter('act', 'Ato 2')" id="btn-act-2" data-i18n="optAct2">Ato 2</button>
+                        <button class="btn-filter act-filter" onclick="setFilter('act', 'Ato 3')" id="btn-act-3" data-i18n="optAct3">Ato 3</button>
+                    </div>
+                </div>
+
+                <div class="table-container glass-panel" style="padding: 0; overflow-x: auto; margin-top: 1.5rem;">
+                    <table class="farm-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th style="text-align: left; cursor: pointer; user-select: none;" onclick="toggleSort('lv')" data-i18n-title="optSortStage"><span data-i18n="optThStage">STAGE DATA</span> <span id="sort-lv" class="sort-icon" style="opacity: 0.3;">⇕</span></th>
+                                <th data-i18n="optThLv">LV</th>
+                                <th data-i18n="optThWaves">WAVES</th>
+                                <th data-i18n="optThHp">TOTAL HP</th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleSort('exp')" data-i18n-title="optSortExp"><span data-i18n="optThExp">EXP / CLEAR</span> <span id="sort-exp" class="sort-icon" style="opacity: 0.3;">⇕</span></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleSort('gold')" data-i18n-title="optSortGold"><span data-i18n="optThGold">GOLD / CLEAR</span> <span id="sort-gold" class="sort-icon" style="opacity: 0.3;">⇕</span></th>
+                                <th style="cursor: pointer; user-select: none;" onclick="toggleSort('exphp')" data-i18n-title="optSortExpHp"><span data-i18n="optThExpHp">EXP / HP</span> <span id="sort-exphp" class="sort-icon" style="opacity: 1;">▼</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="farm-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-backup" class="view-section">
+            <div class="app-container">
+                <header class="header">
+                    <div class="header-content">
+                        <h2 style="margin-bottom: 1rem;" data-i18n="optTabBackup">Backup / Salvar</h2>
+                    </div>
+                </header>
+                <div class="glass-panel" style="line-height: 1.6; max-width: 800px; margin: 0 auto; text-align: center;">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-blue);" data-i18n="backupTitle">Gerenciamento de Dados</h3>
+                    <p style="margin-bottom: 2rem; color: var(--text-secondary);" data-i18n="backupDesc">Exporte seus cronômetros, mapas salvos e configurações para um arquivo JSON e guarde com você. Se precisar trocar de navegador ou computador, basta importar esse arquivo.</p>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="exportData()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span data-i18n="backupExport">Exportar Backup (.json)</span>
+                        </button>
+                        
+                        <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            <span data-i18n="backupImport">Importar Backup (.json)</span>
+                            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-analytics" class="view-section">
+            <div class="app-container">
+                <header class="header">
+                    <div class="header-content">
+                        <h2 style="margin-bottom: 1rem;">Estatísticas de Farm</h2>
+                    </div>
+                </header>
+                <div class="glass-panel" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 2rem; justify-content: space-around; flex-wrap: wrap; text-align: center; margin-bottom: 2rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 12px;">
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statTotal">Total de Baús</h3>
+                            <p id="stat-total-chests" style="font-size: 2.5rem; font-weight: 700; color: var(--accent-color);">0</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statAvg">Média Diária</h3>
+                            <p id="stat-avg-chests" style="font-size: 2.5rem; font-weight: 700; color: #3b82f6;">0</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statBest">Melhor Dia</h3>
+                            <p id="stat-best-day" style="font-size: 2.5rem; font-weight: 700; color: #10b981;">0</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 2rem; justify-content: space-around; flex-wrap: wrap; text-align: center; margin-bottom: 2rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 12px;">
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statEstTime">Tempo Estimado (Horas)</h3>
+                            <p id="stat-est-time" style="font-size: 2.5rem; font-weight: 700; color: #f59e0b;">0</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statMaxStreak">Maior Sequência</h3>
+                            <p id="stat-max-streak" style="font-size: 2.5rem; font-weight: 700; color: #ec4899;">0</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--text-secondary); font-size: 1rem;" data-i18n="statActiveDays">Dias Ativos</h3>
+                            <p id="stat-active-days" style="font-size: 2.5rem; font-weight: 700; color: #8b5cf6;">0</p>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; color: var(--accent-color);" data-i18n="statConsistency">Consistência (Últimos 14 Dias)</h3>
+                    <div id="consistency-chart" class="bar-chart-container"></div>
+                </div>
+                
+                <div class="glass-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                        <h3 style="color: var(--accent-color);" data-i18n="statLogTitle">Histórico de Atividades</h3>
+                        <button class="btn btn-secondary" onclick="clearDetailedLog()" data-i18n="statClearLog">Limpar Histórico</button>
+                    </div>
+                    <div id="activity-log-container" class="activity-log-container">
+                        <!-- Log items go here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-about" class="view-section">
+            <div class="app-container">
+                <header class="header">
+                    <div class="header-content">
+                        <h2 style="margin-bottom: 1rem;" data-i18n="optTabAbout">Sobre</h2>
+                    </div>
+                </header>
+                <div class="glass-panel" style="line-height: 1.6; max-width: 800px; margin: 0 auto;">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-blue);" data-i18n="aboutTitle">Task Bar Hero Companion</h3>
+                    <p style="margin-bottom: 1rem;" data-i18n="aboutP1">Este projeto foi criado para ajudar os jogadores de Task Bar Hero a otimizarem seus ganhos, oferecendo ferramentas para cronometrar os baús no jogo de forma eficiente e calcular o melhor mapa para farmar ouro e experiência.</p>
+                    <p style="margin-bottom: 1rem;" data-i18n="aboutP2">A ferramenta é totalmente executada no navegador, salvando suas configurações localmente para que você não as perca ao recarregar a página.</p>
+                    <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--text-secondary);" data-i18n="aboutDev">Desenvolvedor</h4>
+                    <div class="about-profile">
+                        <div class="profile-image-container">
+                            <img src="profile.jpg" alt="William Ferreira" class="profile-img">
+                        </div>
+                        
+                        <h2 style="margin-bottom: 5px; font-size: 1.4rem;">William Ferreira</h2>
+                        <span class="role-badge" style="white-space: normal; line-height: 1.4; max-width: 100%;">AI & Automation Engineer | N8N | Data Engineer | AWS | SQL | Python</span>
+                        
+                        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 15px; line-height: 1.5;" data-i18n="aboutProfileDesc">
+                            Especialista em construir soluções autônomas com <strong>RAG, LangChain e N8N</strong>.
+                        </p>
+
+                        <a href="https://www.linkedin.com/in/williamrferreira/" target="_blank" class="linkedin-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg> <span data-i18n="aboutLinkedin">Conectar no LinkedIn</span>
+                        </a>
+
+                        <div class="tech-stack">
+                            <span title="Python Automation">🐍 Python</span>
+                            <span title="Large Language Models">🤖 RAG/LLMs</span>
+                            <span title="Workflow Automation">⚡ N8N</span>
+                            <span title="Cloud Services">☁️ AWS</span>
+                            <span title="Data Engineering">📊 SQL/ETL</span>
+                        </div>
+                    </div>
+            </div>
+            </div>
+        </div>
+
+        <div id="view-guide" class="view-section">
+            <div class="app-container">
+                <header class="header">
+                    <div class="header-content">
+                        <h2 style="margin-bottom: 1rem;" data-i18n="optTabGuide">Como Usar</h2>
+                    </div>
+                </header>
+                <div class="guide-panel glass-panel">
+                    <div class="legend-header" style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                        <div>
+                            <h3 class="legend-title" id="guide-title" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--accent-blue);">📖 GUIA COMPLETO DE FARM</h3>
+                            <p class="legend-subtitle" id="guide-subtitle" style="color: var(--text-secondary);">Aprenda a rotacionar mapas, calcular a % de drop e usar os cronômetros para maximizar seus ganhos.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="guide-content" id="guide-content">
+                        <div class="guide-section">
+                            <h4>⏱️ Tempo do Cronômetro</h4>
+                            <ul>
+                                <li>O <strong>baú comum</strong> tem cerca de <strong>14 minutos de cooldown</strong>. Ajuste o campo <em>Duração padrão (min)</em> no topo para 14 enquanto farmar baús comuns.</li>
+                                <li>Quando os baús comuns estiverem cheios, mude a duração para <strong>12 minutos</strong> e faça a rotação de <strong>baús de chefe</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="guide-section">
+                            <h4>🗺️ Escolha do Mapa</h4>
+                            <ul>
+                                <li>Adicione os níveis de baú que deseja farmar clicando em <em>Adicionar Novo Baú</em>.</li>
+                                <li>Se várias fases tiverem a mesma %, o site prioriza a que tem menos waves e menos vida nos monstros (fase mais curta e inimigos mais fracos).</li>
+                                <li>Você pode trocar o mapa manualmente no menu se preferir farmar em outra fase.</li>
+                            </ul>
+                        </div>
+
+                        <div class="guide-section">
+                            <h4>📈 Cálculo do Drop % (Bônus de Runa)</h4>
+                            <ul>
+                                <li>A porcentagem mostrada no mapa é o <strong>drop base da fase</strong>, antes do bônus da sua runa.</li>
+                                <li>Essa % é <strong>multiplicada</strong> pelo bônus da sua runa de baú de chefe.</li>
+                                <li><strong>Exemplo:</strong> Mapa com 15% e runa com +300% no multiplicador de baú de chefe — o jogo aplica esse +300% em cima dos 15% da fase (<code>15% × 4 = 60% de chance efetiva</code>).</li>
+                                <li>Quanto maior a % da fase e o bônus da runa, maior a chance real de dropar o baú.</li>
+                            </ul>
+                        </div>
+
+                        <div class="guide-section">
+                            <h4>⚔️ Exemplo Prático de Rotação (Baús Lv 50, 40 e 30)</h4>
+                            <ol>
+                                <li>Adicione os 3 baús (Lv 50, Lv 40 e Lv 30) no site.</li>
+                                <li>Entre em um mapa (ex.: Lv 50) e farme até dropar o baú.</li>
+                                <li>Quando dropar, clique em <strong>▶ Baú dropou</strong> — o cronômetro daquele nível começa a contar.</li>
+                                <li>Enquanto o cronômetro estiver ativo, há <strong>0% de chance</strong> de dropar outro baú daquele nível. Use esse tempo para ir a outro mapa (ex.: Lv 40 ou Lv 30) e farmar um nível diferente.</li>
+                                <li>Quando um timer expirar (0:00), volte àquele mapa para tentar o próximo drop.</li>
+                                <li><strong>Resultado:</strong> Assim você maximiza itens no mesmo período, alternando entre níveis enquanto os cronômetros rodam nos bastidores.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    </div>
+
+    <div id="suggestionModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <h3 class="modal-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="M19 16v6"/><path d="M16 19h6"/></svg>
+                <span data-i18n="suggestTitle">Enviar Sugestão</span>
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;" data-i18n="suggestDesc">
+                Encontrou um bug ou tem uma ideia? Mande pra gente!
+            </p>
+            
+            <!-- Adicione o action do FormSubmit aqui se for usar em produção: action="https://formsubmit.co/SEU-EMAIL" method="POST" -->
+            <form id="suggestionForm" onsubmit="handleSuggestionSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="suggestEmailLabel">Seu E-mail (Opcional)</label>
+                    <input type="email" name="email" id="suggestEmailInput" data-i18n-placeholder="suggestEmailPlaceholder" placeholder="Para receber resposta..." style="width: 100%">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="suggestMsgLabel">Mensagem</label>
+                    <textarea name="message" id="suggestMsgInput" rows="4" required data-i18n-placeholder="suggestMsgPlaceholder" placeholder="Escreva sua sugestão aqui..." 
+                        style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: white; padding: 16px; border-radius: 10px; font-family: inherit; resize: vertical; outline: none; transition: border-color 0.2s;"></textarea>
+                </div>
+
+                <input type="hidden" name="_subject" value="Nova Sugestão - Task Bar Hero Companion">
+                <input type="hidden" name="_captcha" value="false"> 
+                <input type="hidden" name="_template" value="table">
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary btn-cancel" onclick="closeSuggestionModal()" data-i18n="suggestCancel">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSendSuggestion">
+                        <span data-i18n="suggestSend">Enviar</span> 
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 8px"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registrado', reg))
+                    .catch(err => console.error('Erro ao registrar Service Worker', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
